@@ -1,0 +1,60 @@
+*** this have steps https://www.fosstechnix.com/integrate-sonarqube-with-jenkins-pipeline/
+get soanr token from Account > My Account > security
+sonar-token - squ_332083aa45d2c4b38cf98053a64a54ef46fea9c2
+config this in jenkis credentila
+install soanr plugin and maven intergration plugins in jenkins
+
+go to Jenkis > settings under sonarqube
+tick env variables
+add sonarqube details ( name, sonarqube url, sonarqube token)
+
+manage jenkis > tools
+have to add two tools - install automatically both
+
+SonarQube Scanner installations
+Maven installations
+
+create new pipeline.
+
+---------
+
+pipeline {
+    agent any
+    tools {
+        maven 'maven'
+    }
+    
+    stages {
+        stage('Checkout Code') {
+            steps {
+                git branch: 'main', url: 'https://github.com/supun5687/spring-hello-API-unit-tests' // Use your Git repository URL
+            }
+        }
+        
+        stage('Build') {
+            steps {
+                sh 'mvn -Dmaven.repo.local=$WORKSPACE/.m2/repository compile'
+            }
+        }
+        
+        stage('Test') {
+            steps {
+                sh 'mvn -Dmaven.repo.local=$WORKSPACE/.m2/repository test'
+            }
+        }
+        
+        stage('SonarQube Analysis') {
+            environment {
+                SONAR_HOST_URL = 'http://23.23.24.20:9000' // Replace with your SonarQube URL
+                SONAR_AUTH_TOKEN = credentials('sonarqube') // Store your token in Jenkins credentials
+            }
+            steps {
+                sh 'mvn -Dmaven.repo.local=$WORKSPACE/.m2/repository sonar:sonar -Dsonar.projectKey=sample_project -Dsonar.host.url=$SONAR_HOST_URL -Dsonar.login=$SONAR_AUTH_TOKEN'
+            }
+        }
+        
+    }
+}
+
+---------
+
